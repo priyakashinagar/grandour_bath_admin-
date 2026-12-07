@@ -24,7 +24,7 @@ export default function Settings() {
       actions={<Button type="primary" icon={<Save size={15} />} loading={saving} onClick={() => form.submit()} disabled={!s}>Save settings</Button>}
       stats={
         <>
-          <Stat icon={Eye} label="Shown on website" value={data ? data.counts.shownOnWebsite : '...'} hint={data && `${data.counts.allowed} allowed`} />
+          <Stat icon={Eye} label="Shown on website" value={data ? data.counts.shownOnWebsite.toLocaleString('en-IN') : '...'} hint={data && `${data.counts.allowed.toLocaleString('en-IN')} allowed`} />
           <Stat icon={Package} label="Product limit" value={s ? s.maxWebsiteProducts || 'No limit' : '...'} tone="dark" />
           <Stat icon={Truck} label="Free delivery above" value={s ? inr(s.freeAbove) : '...'} tone="green" />
           <Stat icon={Wallet} label="COD up to" value={s ? inr(s.codLimit) : '...'} tone="blue" />

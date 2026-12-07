@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Drawer, Dropdown } from 'antd'
 import {
@@ -6,6 +6,7 @@ import {
   MessageCircleQuestion, Inbox, Mail, Settings, FileText, ScrollText, Menu, LogOut, ExternalLink, ChevronDown,
 } from 'lucide-react'
 import { useAuth } from '../auth'
+import { api } from '../api'
 import logo from '../logo.png'
 
 export const MENU = [
@@ -47,9 +48,17 @@ export const MENU = [
   },
 ]
 
-const WEBSITE = 'https://eshop-grandeurbath.vercel.app'
+// The store's address comes from the backend (WEBSITE_URL), so it is never out of date
+function useWebsiteUrl() {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    api.settings().then((res) => res.ok && setUrl(res.websiteUrl || ''))
+  }, [])
+  return url
+}
 
 function SideMenu({ onNavigate }) {
+  const website = useWebsiteUrl()
   return (
     <div className="flex h-full flex-col bg-ink">
       <div className="flex items-center gap-2.5 px-4 py-4">
@@ -86,9 +95,9 @@ function SideMenu({ onNavigate }) {
           </div>
         ))}
       </nav>
-      <a href={WEBSITE} target="_blank" rel="noopener noreferrer" className="mx-3 mb-3 flex items-center justify-center gap-1.5 rounded-md border border-white/10 py-2 text-[12px] font-medium text-white/60 hover:border-gold/40 hover:text-gold-light">
+      {website && <a href={website} target="_blank" rel="noopener noreferrer" className="mx-3 mb-3 flex items-center justify-center gap-1.5 rounded-md border border-white/10 py-2 text-[12px] font-medium text-white/60 hover:border-gold/40 hover:text-gold-light">
         <ExternalLink size={13} /> View website
-      </a>
+      </a>}
     </div>
   )
 }
