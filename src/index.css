@@ -1,0 +1,83 @@
+/* AntD styles live in the "antd" layer so Tailwind utilities can override them */
+@layer theme, base, antd, components, utilities;
+@import "tailwindcss";
+
+/* Quiet neutral surfaces; Grandeur gold is the only accent */
+@theme {
+  --color-gold: #c9a24f;
+  --color-gold-light: #dcbd74;
+  --color-primary: #a8741a;
+  --color-primary-dark: #855b12;
+  --color-primary-50: #faf6ee;
+  --color-primary-100: #f2e8d4;
+  --color-ink: #141312;
+  --color-ink-2: #1e1c1a;
+  --color-canvas: #f6f5f2;
+  --color-heading: #18171a;
+  --color-body: #4b4a47;
+  --color-muted: #8a8780;
+  --color-line: #e8e5df;
+  --color-line-soft: #f0eee9;
+  --color-cream: #f6f5f2; /* kept for older class names */
+
+  --font-sans: "Inter", "DM Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-heading);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .gold-text {
+    background: linear-gradient(135deg, #e9cf8a 0%, #c9a24f 50%, #a8741a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Thin scrollbars for the scrolling page area and the menu */
+  .gold-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #d6d2c8 transparent;
+  }
+  .side-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3733 transparent;
+  }
+}
