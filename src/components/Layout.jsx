@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useLoad from '../useLoad'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Drawer, Dropdown } from 'antd'
 import {
@@ -50,12 +51,15 @@ export const MENU = [
 
 // The store's address comes from the backend (WEBSITE_URL), so it is never out of date
 function useWebsiteUrl() {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    api.settings().then((res) => res.ok && setUrl(res.websiteUrl || ''))
-  }, [])
-  return url
+  return useLoad(() => api.settings(), [], 'settings').data?.websiteUrl || ''
 }
+
+// Download every page's code once the panel is open, so switching pages never waits for it
+const PAGES = [
+  () => import('../pages/Dashboard'), () => import('../pages/Orders'), () => import('../pages/Returns'), () => import('../pages/Products'),
+  () => import('../pages/Catalog'), () => import('../pages/Coupons'), () => import('../pages/Customers'), () => import('../pages/Community'),
+  () => import('../pages/Settings'), () => import('../pages/Content'), () => import('../pages/Logs'),
+]
 
 function SideMenu({ onNavigate }) {
   const website = useWebsiteUrl()
@@ -104,6 +108,10 @@ function SideMenu({ onNavigate }) {
 
 export default function Layout() {
   const { user, logout } = useAuth()
+  useEffect(() => {
+    const t = setTimeout(() => PAGES.forEach((load) => load().catch(() => {})), 1500)
+    return () => clearTimeout(t)
+  }, [])
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const groups = MENU.map((g) => ({ ...g, item: g.items.find((i) => pathname.startsWith(i.to)) }))

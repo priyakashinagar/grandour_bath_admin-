@@ -272,7 +272,7 @@ export default function Orders() {
   const status = params.get('status') || ''
   const [q, setQ] = useState('')
   const [payment, setPayment] = useState('')
-  const { data, loading, error, reload, setData } = useLoad(() => api.orders())
+  const { data, loading, error, reload, setData } = useLoad(() => api.orders(), [], 'orders')
   const all = useMemo(() => data?.orders || [], [data])
   const [openId, setOpenId] = useState(params.get('open'))
   const open = all.find((o) => o.id === openId)

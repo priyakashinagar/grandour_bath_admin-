@@ -85,7 +85,7 @@ function JsonEditor({ value, onSave, saving }) {
 
 export default function Content() {
   const { message } = App.useApp()
-  const { data, error, setData } = useLoad(() => api.content())
+  const { data, error, setData } = useLoad(() => api.content(), [], 'content')
   const [key, setKey] = useState('company')
   const [saving, setSaving] = useState(false)
   const keys = data?.keys || Object.keys(INFO)

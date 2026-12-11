@@ -13,7 +13,7 @@ const valueText = (c) => (c.type === 'percent' ? `${c.value}% off${c.max ? ` (up
 
 export default function Coupons() {
   const { message } = App.useApp()
-  const { data, loading, error, reload, setData } = useLoad(() => api.coupons())
+  const { data, loading, error, reload, setData } = useLoad(() => api.coupons(), [], 'coupons')
   const [form] = Form.useForm()
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)

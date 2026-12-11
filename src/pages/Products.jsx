@@ -25,7 +25,7 @@ const ago = (d) => {
 // Last ERP sync and the "Sync now" button
 function SyncBar({ onSynced }) {
   const { message } = App.useApp()
-  const { data, reload } = useLoad(() => api.syncStatus())
+  const { data, reload } = useLoad(() => api.syncStatus(), [], 'syncStatus')
   const [running, setRunning] = useState(false)
   const s = data?.sync
   const run = async () => {
@@ -276,6 +276,34 @@ function ImportModal({ open, onClose, onDone }) {
   )
 }
 
+// Store setting: sold-out products are left off the website (they come back when the ERP sync brings stock)
+function HideSoldOut({ settings }) {
+  const { message } = App.useApp()
+  const { data, setData } = settings
+  const [saving, setSaving] = useState(false)
+  const on = Boolean(data?.settings?.hideOutOfStock)
+  return (
+    <Tooltip title="On: out-of-stock products do not show on the website. They come back by themselves when stock returns.">
+      <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-white px-2.5 py-1 text-[12px] text-heading">
+        <Switch
+          size="small"
+          checked={on}
+          loading={saving || !data}
+          onChange={async (v) => {
+            setSaving(true)
+            const res = await api.saveSettings({ hideOutOfStock: v })
+            setSaving(false)
+            if (!res.ok) return message.error(res.message)
+            setData((d) => ({ ...d, settings: res.settings }))
+            message.success(v ? 'Out-of-stock products are now hidden on the website' : 'Out-of-stock products are shown again (as sold out)')
+          }}
+        />
+        Hide out-of-stock on website
+      </label>
+    </Tooltip>
+  )
+}
+
 // Apply one website discount to every selected product
 function DiscountModal({ ids, onClose, onDone }) {
   const { message } = App.useApp()
@@ -301,10 +329,18 @@ function DiscountModal({ ids, onClose, onDone }) {
   )
 }
 
+const VIEWS = {
+  all: () => true,
+  visible: (p) => p.showOnWebsite,
+  hidden: (p) => !p.showOnWebsite,
+  low: (p) => p.stock > 0 && p.stock <= 5,
+  out: (p) => p.stock <= 0,
+}
+
 export default function Products() {
   const { message } = App.useApp()
-  const { data, loading, error, reload, setData } = useLoad(() => api.products())
-  const cats = useLoad(() => api.list('categories'))
+  const { data, loading, error, reload, setData } = useLoad(() => api.products(), [], 'products')
+  const cats = useLoad(() => api.list('categories'), ['categories'], 'list:categories')
   const categories = useMemo(() => cats.data?.items || [], [cats.data])
   const catLabel = useMemo(() => Object.fromEntries(categories.map((c) => [c.key, c.label])), [categories])
   const all = useMemo(() => (data?.products || []).filter((p) => p.active !== false), [data])
@@ -316,17 +352,30 @@ export default function Products() {
   const [view, setView] = useState('all')
   const [selected, setSelected] = useState([])
   const [editing, setEditing] = useState(null)
+  const [opening, setOpening] = useState(null) // id of the product whose full details are loading
   const [importing, setImporting] = useState(false)
   const [discounting, setDiscounting] = useState(false)
+  const settings = useLoad(() => api.settings(), [], 'settings')
+  const hideOos = Boolean(settings.data?.settings?.hideOutOfStock)
 
-  const views = {
-    all: () => true,
-    visible: (p) => p.showOnWebsite,
-    hidden: (p) => !p.showOnWebsite,
-    low: (p) => p.stock > 0 && p.stock <= 5,
-    out: (p) => p.stock <= 0,
+  // ~2,000 products: work out the counts and the filtered list only when something they depend on changes
+  const counts = useMemo(() => Object.fromEntries(Object.entries(VIEWS).map(([k, fn]) => [k, all.filter(fn).length.toLocaleString('en-IN')])), [all])
+  // What shoppers really see: allowed products, minus sold-out ones while they are hidden
+  const live = useMemo(() => all.filter((p) => p.showOnWebsite && (!hideOos || p.stock > 0)).length.toLocaleString('en-IN'), [all, hideOos])
+  const erpCount = useMemo(() => all.filter((p) => p.source === 'erp').length.toLocaleString('en-IN'), [all])
+  const list = useMemo(
+    () => all.filter((p) => VIEWS[view](p) && (!group || p.group === group) && (!brand || p.brand === brand) && (!source || p.source === source) && matches(q, p.name, p.code, p.brand, p.type)),
+    [all, view, group, brand, source, q],
+  )
+
+  // The list only has table fields; load everything about the product before editing it
+  const openEdit = async (p) => {
+    setOpening(p._id)
+    const res = await api.product(p._id)
+    setOpening(null)
+    if (!res.ok) return message.error(res.message)
+    setEditing(res.product)
   }
-  const list = all.filter((p) => views[view](p) && (!group || p.group === group) && (!brand || p.brand === brand) && (!source || p.source === source) && matches(q, p.name, p.code, p.brand, p.type))
 
   const upsert = (p) => setData((d) => ({ ...d, products: d.products.some((x) => x._id === p._id) ? d.products.map((x) => (x._id === p._id ? p : x)) : [p, ...d.products] }))
 
@@ -359,11 +408,11 @@ export default function Products() {
       }
       stats={
         <>
-          <Stat icon={Package} label="All products" value={all.length.toLocaleString('en-IN')} hint={`${all.filter((p) => p.source === 'erp').length.toLocaleString('en-IN')} from ERP`} active={view === 'all'} onClick={() => setView('all')} />
-          <Stat icon={Eye} label="On website" value={all.filter(views.visible).length.toLocaleString('en-IN')} tone="green" active={view === 'visible'} onClick={() => setView('visible')} />
-          <Stat icon={EyeOff} label="Hidden" value={all.filter(views.hidden).length.toLocaleString('en-IN')} tone="dark" active={view === 'hidden'} onClick={() => setView('hidden')} />
-          <Stat icon={AlertTriangle} label="Low stock (1–5)" value={all.filter(views.low).length.toLocaleString('en-IN')} tone="blue" active={view === 'low'} onClick={() => setView('low')} />
-          <Stat icon={XCircle} label="Out of stock" value={all.filter(views.out).length.toLocaleString('en-IN')} tone="red" active={view === 'out'} onClick={() => setView('out')} />
+          <Stat icon={Package} label="All products" value={all.length.toLocaleString('en-IN')} hint={`${erpCount} from ERP`} active={view === 'all'} onClick={() => setView('all')} />
+          <Stat icon={Eye} label="On website" value={live} hint={hideOos ? `In stock only · ${counts.visible} allowed` : undefined} tone="green" active={view === 'visible'} onClick={() => setView('visible')} />
+          <Stat icon={EyeOff} label="Hidden" value={counts.hidden} tone="dark" active={view === 'hidden'} onClick={() => setView('hidden')} />
+          <Stat icon={AlertTriangle} label="Low stock (1–5)" value={counts.low} tone="blue" active={view === 'low'} onClick={() => setView('low')} />
+          <Stat icon={XCircle} label="Out of stock" value={counts.out} hint={hideOos ? 'Hidden on the website' : 'Shown as sold out'} tone="red" active={view === 'out'} onClick={() => setView('out')} />
         </>
       }
       toolbar={
@@ -372,6 +421,7 @@ export default function Products() {
           <Select value={group} onChange={setGroup} className="w-48" showSearch optionFilterProp="label" options={[{ value: '', label: 'All categories' }, ...categories.filter((c) => !c.parent && c.active !== false).map((g) => ({ value: g.key, label: g.label }))]} />
           <Select value={brand} onChange={setBrand} className="w-40" showSearch optionFilterProp="label" options={[{ value: '', label: 'All brands' }, ...brands.map((b) => ({ value: b, label: b }))]} />
           <Select value={source} onChange={setSource} className="w-36" options={[{ value: '', label: 'All sources' }, { value: 'erp', label: 'ERP' }, { value: 'manual', label: 'Manual' }, { value: 'demo', label: 'Demo' }]} />
+          <HideSoldOut settings={settings} />
           {selected.length > 0 && (
             <Space size={6}>
               <span className="text-[12px] font-medium text-heading">{selected.length} selected</span>
@@ -395,7 +445,7 @@ export default function Products() {
           rowSelection={{ selectedRowKeys: selected, onChange: setSelected, preserveSelectedRowKeys: true }}
           pagination={{ pageSize: 50, showSizeChanger: false, showTotal: (t, [a, b]) => `${a}–${b} of ${t.toLocaleString('en-IN')}` }}
           scroll={{ x: 1100 }}
-          onRow={(p) => ({ onDoubleClick: () => setEditing(p) })}
+          onRow={(p) => ({ onDoubleClick: () => openEdit(p) })}
           columns={[
             {
               title: 'Product',
@@ -421,7 +471,7 @@ export default function Products() {
               width: 84,
               render: (_, p) => (
                 <Space size={4}>
-                  <Button size="small" type="text" icon={<Pencil size={14} />} onClick={() => setEditing(p)} aria-label="Edit" />
+                  <Button size="small" type="text" icon={<Pencil size={14} />} loading={opening === p._id} onClick={() => openEdit(p)} aria-label="Edit" />
                   {p.source !== 'erp' && (
                     <Popconfirm
                       title="Delete this product?"

@@ -18,7 +18,7 @@ const HELP = {
 
 export default function Returns() {
   const { message } = App.useApp()
-  const { data, loading, error, reload, setData } = useLoad(() => api.returns())
+  const { data, loading, error, reload, setData } = useLoad(() => api.returns(), [], 'returns')
   const [filter, setFilter] = useState('')
   const [q, setQ] = useState('')
   const [action, setAction] = useState(null) // { order, status }

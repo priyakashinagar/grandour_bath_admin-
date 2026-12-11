@@ -14,7 +14,7 @@ const Thumb = ({ src }) => (src ? <img src={photo(src, 120)} alt="" className="h
 // Shared list + add/edit modal for categories, brands and banners
 function ContentList({ base, title, text, stats, columns, fields, toForm = (x) => x, toBody = (x) => x, searchFields, extraFilter, toolbar }) {
   const { message } = App.useApp()
-  const { data, loading, error, reload, setData } = useLoad(() => api.list(base), [base])
+  const { data, loading, error, reload, setData } = useLoad(() => api.list(base), [base], `list:${base}`)
   const [form] = Form.useForm()
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)

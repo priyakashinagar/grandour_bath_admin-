@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, App, Button, Form, Input, InputNumber, Select } from 'antd'
+import { Alert, App, Button, Form, Input, InputNumber, Select, Switch } from 'antd'
 import { Eye, Package, Truck, Wallet, Save } from 'lucide-react'
 import Page, { Stat } from '../components/Page'
 import useLoad from '../useLoad'
@@ -9,7 +9,7 @@ import { inr } from '../utils'
 export default function Settings() {
   const { message } = App.useApp()
   const [form] = Form.useForm()
-  const { data, loading, error, setData } = useLoad(() => api.settings())
+  const { data, loading, error, setData } = useLoad(() => api.settings(), [], 'settings')
   const [saving, setSaving] = useState(false)
   const s = data?.settings
 
@@ -62,6 +62,14 @@ export default function Settings() {
               <Form.Item name="maxWebsiteProducts" label="Maximum products on website (0 = no limit)"><InputNumber min={0} precision={0} className="!w-full" /></Form.Item>
               <Form.Item name="returnDays" label="Return window (days)" rules={[{ required: true }]}><InputNumber min={0} max={60} precision={0} className="!w-full" /></Form.Item>
             </div>
+            <Form.Item
+              name="hideOutOfStock"
+              label="Hide out-of-stock products on the website"
+              valuePropName="checked"
+              extra={`On: sold-out products disappear from the website and come back by themselves when stock returns. Now ${(data?.counts?.outOfStock ?? 0).toLocaleString('en-IN')} products are out of stock.`}
+            >
+              <Switch />
+            </Form.Item>
             <Form.Item name="announcement" label="Top bar text"><Input maxLength={200} showCount placeholder="Free delivery above ₹999 | 7 day returns" /></Form.Item>
           </section>
           <section className="card p-5 xl:col-span-2">

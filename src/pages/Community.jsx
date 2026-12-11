@@ -8,7 +8,7 @@ import { downloadCsv, fmtDate, fmtDateTime, matches } from '../utils'
 
 // Product slug -> name, for showing which product a review or question is about
 function useProductNames() {
-  const { data } = useLoad(() => api.products())
+  const { data } = useLoad(() => api.productNames(), [], 'productNames')
   return useMemo(() => Object.fromEntries((data?.products || []).map((p) => [p.id, p.name])), [data])
 }
 
@@ -18,7 +18,7 @@ const SearchBox = ({ q, setQ, placeholder }) => <Input allowClear prefix={<Searc
 export function Reviews() {
   const { message } = App.useApp()
   const names = useProductNames()
-  const { data, loading, error, reload, setData } = useLoad(() => api.reviews())
+  const { data, loading, error, reload, setData } = useLoad(() => api.reviews(), [], 'reviews')
   const [q, setQ] = useState('')
   const [view, setView] = useState('all')
   const all = data?.reviews || []
@@ -93,7 +93,7 @@ export function Reviews() {
 export function Questions() {
   const { message } = App.useApp()
   const names = useProductNames()
-  const { data, loading, error, reload, setData } = useLoad(() => api.questions())
+  const { data, loading, error, reload, setData } = useLoad(() => api.questions(), [], 'questions')
   const [q, setQ] = useState('')
   const [view, setView] = useState('open')
   const [answering, setAnswering] = useState(null)
@@ -177,7 +177,7 @@ const ENQ = { new: { label: 'New', color: 'red' }, contacted: { label: 'Contacte
 
 export function Enquiries() {
   const { message } = App.useApp()
-  const { data, loading, error, reload, setData } = useLoad(() => api.enquiries())
+  const { data, loading, error, reload, setData } = useLoad(() => api.enquiries(), [], 'enquiries')
   const [q, setQ] = useState('')
   const [view, setView] = useState('')
   const [kind, setKind] = useState('')
@@ -238,7 +238,7 @@ export function Enquiries() {
 }
 
 export function Subscribers() {
-  const { data, loading, error, reload } = useLoad(() => api.subscribers())
+  const { data, loading, error, reload } = useLoad(() => api.subscribers(), [], 'subscribers')
   const [q, setQ] = useState('')
   const all = data?.subscribers || []
   const list = all.filter((s) => matches(q, s.email))

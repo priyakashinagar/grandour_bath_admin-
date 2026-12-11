@@ -10,7 +10,7 @@ import { downloadCsv, fmtDate, matches } from '../utils'
 export default function Customers() {
   const { message } = App.useApp()
   const { user: me } = useAuth()
-  const { data, loading, error, reload, setData } = useLoad(() => api.users())
+  const { data, loading, error, reload, setData } = useLoad(() => api.users(), [], 'users')
   const [q, setQ] = useState('')
   const [view, setView] = useState('all')
   const all = data?.users || []

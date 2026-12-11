@@ -1,15 +1,15 @@
 import { useEffect } from 'react'
 
-// Every screen uses this frame: the title, actions and stat cards stay fixed at the top,
-// only the content below them scrolls.
+// Every screen uses this frame. From tablet width up, the title, actions and stat cards stay fixed at the top and
+// only the content below them scrolls; on phones the whole page scrolls (the fixed part would fill the screen).
 export default function Page({ title, text, actions, stats, toolbar, children }) {
   useEffect(() => {
     document.title = `${title} | Grandeur Bath Admin`
   }, [title])
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 border-b border-line bg-canvas px-4 pb-3 pt-4 md:px-6">
+    <div className="gold-scroll h-full overflow-y-auto md:flex md:min-h-0 md:flex-col md:overflow-hidden">
+      <div className="border-b border-line bg-canvas px-4 pb-3 pt-4 md:shrink-0 md:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="text-[17px] font-semibold leading-tight">{title}</h1>
@@ -20,7 +20,7 @@ export default function Page({ title, text, actions, stats, toolbar, children })
         {stats && <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">{stats}</div>}
         {toolbar && <div className="mt-3 flex flex-wrap items-center gap-2">{toolbar}</div>}
       </div>
-      <div className="gold-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">{children}</div>
+      <div className="gold-scroll px-4 py-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-6">{children}</div>
     </div>
   )
 }

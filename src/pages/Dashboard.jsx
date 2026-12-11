@@ -36,8 +36,8 @@ function Card({ title, sub, extra, children, className = '' }) {
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const dash = useLoad(() => api.dashboard())
-  const ord = useLoad(() => api.orders())
+  const dash = useLoad(() => api.dashboard(), [], 'dashboard')
+  const ord = useLoad(() => api.orders(), [], 'orders')
   const [metric, setMetric] = useState('revenue')
   const loading = dash.loading || ord.loading
   const reload = () => {

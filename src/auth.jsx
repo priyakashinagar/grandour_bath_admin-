@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, getToken, setToken, setUnauthorizedHandler } from './api'
+import { clearLoadCache } from './useLoad'
 
 const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
@@ -11,6 +12,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     setToken(null)
+    clearLoadCache()
     setUser(null)
   }, [])
 

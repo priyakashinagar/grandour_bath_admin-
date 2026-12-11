@@ -80,7 +80,7 @@ function ApiCalls() {
 }
 
 export default function Logs() {
-  const { data, loading, error, reload } = useLoad(() => api.logSummary())
+  const { data, loading, error, reload } = useLoad(() => api.logSummary(), [], 'logSummary')
   const a = data?.api || {}
   const total = Object.values(a).reduce((x, y) => x + y, 0)
   const eventNames = Object.values(data?.knownEvents || {}).flat()

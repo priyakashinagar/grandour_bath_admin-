@@ -69,6 +69,8 @@ export const api = {
   returnStatus: (orderId, body) => patch(`/admin/returns/${id(orderId)}`, body),
 
   products: (query) => get('/admin/products', query),
+  product: (pid) => get(`/admin/products/${id(pid)}`), // everything about one product (the list is slimmed down)
+  productNames: () => get('/admin/products', { fields: 'names' }),
   createProduct: (body) => post('/admin/products', body),
   updateProduct: (pid, body) => patch(`/admin/products/${id(pid)}`, body),
   deleteProduct: (pid) => del(`/admin/products/${id(pid)}`),
