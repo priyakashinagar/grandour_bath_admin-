@@ -29,7 +29,8 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (id, password) => {
     const res = await api.login(id, password)
     if (!res.ok) return res
-    if (res.user.role !== 'admin') return { ok: false, message: 'This account is not an admin. Please use an admin account.' }
+    // Customer accounts get a code step instead of a token: they cannot use the panel
+    if (res.otpRequired || res.user?.role !== 'admin') return { ok: false, message: 'This account is not an admin. Please use an admin account.' }
     setToken(res.token)
     setUser(res.user)
     return res
