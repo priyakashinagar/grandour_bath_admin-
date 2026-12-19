@@ -15,7 +15,6 @@ const NEXT = {
 }
 
 const StatusTag = ({ status }) => <Tag color={ORDER_STATUS[status]?.color}>{ORDER_STATUS[status]?.label || status}</Tag>
-const payLabel = (o) => (o.payment === 'cod' ? 'COD' : 'Online')
 const payColor = { paid: 'green', pending: 'gold', failed: 'red', refunded: 'purple' }
 
 // Change the order status; courier details can be added when it ships
@@ -221,7 +220,7 @@ function OrderDrawer({ order, onClose, onSaved }) {
           { label: 'Mobile', children: <a href={`tel:+91${order.customer.mobile}`}>{order.customer.mobile}</a> },
           { label: 'Email', children: order.customer.email },
           { label: 'Placed on', children: fmtDateTime(order.createdAt) },
-          { label: 'Payment', children: <Space>{payLabel(order)}<Tag color={payColor[order.paymentStatus]}>{order.paymentStatus}</Tag></Space> },
+          { label: 'Payment', children: <Space>Online<Tag color={payColor[order.paymentStatus]}>{order.paymentStatus}</Tag></Space> },
           { label: 'Expected delivery', children: fmtDate(order.expectedBy) },
           { label: 'Address', span: 'filled', children: [order.address.line1, order.address.landmark, `${order.address.city}, ${order.address.state} ${order.address.pincode}`].filter(Boolean).join(', ') },
           ...(order.address.gstin ? [{ label: 'GSTIN', span: 'filled', children: order.address.gstin }] : []),
@@ -249,7 +248,7 @@ function OrderDrawer({ order, onClose, onSaved }) {
       <div className="ml-auto mt-3 max-w-xs space-y-1 text-[12.5px]">
         <p className="m-0 flex justify-between"><span>Subtotal</span><b>{inr(s.subtotal)}</b></p>
         {s.couponOff > 0 && <p className="m-0 flex justify-between"><span>Coupon {order.coupon}</span><b>-{inr(s.couponOff)}</b></p>}
-        <p className="m-0 flex justify-between"><span>Delivery</span><b>{s.shipping ? inr(s.shipping) : 'Free'}</b></p>
+        <p className="m-0 flex justify-between"><span>Freight{s.freightKm != null ? ` (${s.freightKm.toLocaleString('en-IN')} km)` : ''}</span><b>{s.shipping ? inr(s.shipping) : 'Free'}</b></p>
         <p className="m-0 flex justify-between"><span>GST (included)</span><b>{inr(s.gst)}</b></p>
         <p className="m-0 flex justify-between border-t border-line pt-1 text-base text-heading"><span>Total</span><b>{inr(s.total)}</b></p>
       </div>
@@ -259,7 +258,7 @@ function OrderDrawer({ order, onClose, onSaved }) {
         items={[
           { key: 'status', label: 'Update status', children: <StatusForm order={order} onSaved={onSaved} /> },
           { key: 'dispatch', label: 'Dispatch', children: <DispatchForm order={order} onSaved={onSaved} /> },
-          ...(order.payment === 'cod' || order.paymentStatus !== 'pending' ? [{ key: 'refund', label: 'Refund', children: <RefundForm order={order} onSaved={onSaved} /> }] : []),
+          ...(order.paymentStatus !== 'pending' ? [{ key: 'refund', label: 'Refund', children: <RefundForm order={order} onSaved={onSaved} /> }] : []),
           { key: 'history', label: 'History', children: <History order={order} /> },
         ]}
       />
@@ -271,7 +270,6 @@ export default function Orders() {
   const [params, setParams] = useSearchParams()
   const status = params.get('status') || ''
   const [q, setQ] = useState('')
-  const [payment, setPayment] = useState('')
   const { data, loading, error, reload, setData } = useLoad(() => api.orders(), [], 'orders')
   const all = useMemo(() => data?.orders || [], [data])
   const [openId, setOpenId] = useState(params.get('open'))
@@ -283,7 +281,7 @@ export default function Orders() {
   }, [params])
 
   const count = (s) => all.filter((o) => o.status === s).length
-  const list = all.filter((o) => (!status || o.status === status || (status === 'shipped' && o.status === 'out_for_delivery')) && (!payment || o.payment === payment) && matches(q, o.id, o.customer.name, o.customer.mobile, o.customer.email, o.address.city))
+  const list = all.filter((o) => (!status || o.status === status || (status === 'shipped' && o.status === 'out_for_delivery')) && matches(q, o.id, o.customer.name, o.customer.mobile, o.customer.email, o.address.city))
   const setStatus = (s) => setParams(s ? { status: s } : {})
   const saved = (order) => setData((d) => ({ ...d, orders: d.orders.map((o) => (o.id === order.id ? { ...o, ...order } : o)) }))
 
@@ -299,7 +297,7 @@ export default function Orders() {
             onClick={() =>
               downloadCsv(
                 'orders',
-                list.map((o) => ({ Order: o.id, Date: fmtDateTime(o.createdAt), Customer: o.customer.name, Mobile: o.customer.mobile, Email: o.customer.email, City: o.address.city, State: o.address.state, Pincode: o.address.pincode, Items: o.items.reduce((n, i) => n + i.qty, 0), Total: o.summary.total, Payment: payLabel(o), PaymentStatus: o.paymentStatus, Status: ORDER_STATUS[o.status]?.label })),
+                list.map((o) => ({ Order: o.id, Date: fmtDateTime(o.createdAt), Customer: o.customer.name, Mobile: o.customer.mobile, Email: o.customer.email, City: o.address.city, State: o.address.state, Pincode: o.address.pincode, Items: o.items.reduce((n, i) => n + i.qty, 0), Total: o.summary.total, Payment: 'Online', PaymentStatus: o.paymentStatus, Status: ORDER_STATUS[o.status]?.label })),
               )
             }
           >
@@ -320,7 +318,6 @@ export default function Orders() {
         <>
           <Input allowClear prefix={<Search size={15} />} placeholder="Order ID, name, mobile, city" value={q} onChange={(e) => setQ(e.target.value)} className="!w-72" />
           <Select value={status} onChange={setStatus} className="w-48" options={[{ value: '', label: 'All statuses' }, ...Object.entries(ORDER_STATUS).map(([value, s]) => ({ value, label: s.label }))]} />
-          <Select value={payment} onChange={setPayment} className="w-40" options={[{ value: '', label: 'All payments' }, { value: 'razorpay', label: 'Online' }, { value: 'cod', label: 'COD' }]} />
           <span className="ml-auto text-[12.5px]">{list.length} orders</span>
         </>
       }
@@ -340,7 +337,7 @@ export default function Orders() {
             { title: 'Ship to', render: (_, o) => `${o.address.city}, ${o.address.pincode}` },
             { title: 'Items', render: (_, o) => o.items.reduce((n, i) => n + i.qty, 0), width: 70 },
             { title: 'Total', dataIndex: ['summary', 'total'], render: inr, sorter: (a, b) => a.summary.total - b.summary.total },
-            { title: 'Payment', render: (_, o) => <Space size={4}>{payLabel(o)}<Tag color={payColor[o.paymentStatus]}>{o.paymentStatus}</Tag></Space> },
+            { title: 'Payment', render: (_, o) => <Space size={4}>Online<Tag color={payColor[o.paymentStatus]}>{o.paymentStatus}</Tag></Space> },
             { title: 'Status', dataIndex: 'status', render: (v, o) => <Space size={4} wrap><StatusTag status={v} />{o.returnRequest && <Tag color="orange">Return</Tag>}</Space> },
           ]}
         />

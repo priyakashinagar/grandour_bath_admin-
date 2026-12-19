@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Segmented, Table, Tag } from 'antd'
 import { IndianRupee, ShoppingBag, Receipt, Users, BellRing, RefreshCw } from 'lucide-react'
 import Page, { Stat } from '../components/Page'
-import { BarList, SplitBar, TrendChart, compactInr } from '../components/Charts'
+import { BarList, TrendChart, compactInr } from '../components/Charts'
 import useLoad from '../useLoad'
 import { api } from '../api'
 import { fmtDate, inr, ORDER_STATUS } from '../utils'
@@ -84,8 +84,6 @@ export default function Dashboard() {
       days,
       topProducts: [...products.values()].sort((a, b) => b.value - a.value).slice(0, 6).map((p) => ({ ...p, note: `${p.qty} sold` })),
       topStates: [...states].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 6),
-      cod: sum(recent.filter((o) => o.payment === 'cod')),
-      online: sum(recent.filter((o) => o.payment !== 'cod')),
     }
   }, [ord.data])
 
@@ -135,10 +133,8 @@ export default function Dashboard() {
           <BarList rows={s.topStates} format={compactInr} empty="No sales in the last 30 days" />
         </Card>
 
-        <Card title="Payment mix" sub="Share of revenue, last 30 days">
-          <SplitBar parts={[{ label: 'Cash on delivery', value: s.cod }, { label: 'Paid online', value: s.online }]} format={compactInr} />
-          <div className="mt-5 border-t border-line-soft pt-4">
-            <h3 className="card-title mb-2">Low stock</h3>
+        <Card title="Low stock" sub="Products running out">
+          <div>
             {(dash.data?.lowStock || []).length === 0 ? (
               <p className="text-[12px] text-muted">All products have enough stock.</p>
             ) : (

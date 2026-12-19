@@ -94,7 +94,7 @@ export function BarList({ rows, format = (v) => v, empty = 'No data yet', color 
   )
 }
 
-// Two-part share bar (e.g. COD vs online) with a 2px gap between parts and a legend that carries the values
+// Two-part share bar with a 2px gap between parts and a legend that carries the values
 export function SplitBar({ parts, format = (v) => v }) {
   const total = parts.reduce((s, p) => s + p.value, 0)
   if (!total) return <p className="py-6 text-center text-[12px] text-muted">No orders yet</p>

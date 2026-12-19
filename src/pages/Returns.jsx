@@ -13,7 +13,7 @@ const HELP = {
   approved: 'The customer is told the return is approved and the product will be picked up.',
   rejected: 'The customer is told the return was rejected. Please add the reason.',
   received: 'The product is back in the warehouse; its stock is added back.',
-  refunded: 'Online payments are refunded through Razorpay. For COD orders, pay the customer by bank transfer first, then mark refunded.',
+  refunded: 'Payments are refunded through Razorpay to the original payment method.',
 }
 
 export default function Returns() {
@@ -71,7 +71,7 @@ export default function Returns() {
             { title: 'Order', dataIndex: 'id', render: (v, o) => <div><span className="font-medium text-heading">{v}</span><p className="m-0 text-xs">Delivered {fmtDate(o.deliveredAt)}</p></div> },
             { title: 'Customer', render: (_, o) => <div><span className="font-medium text-heading">{o.customer.name}</span><p className="m-0 text-xs">{o.customer.mobile}</p></div> },
             { title: 'Reason', render: (_, o) => <div className="max-w-xs"><span className="font-medium text-heading">{RETURN_REASON[o.returnRequest.reason] || o.returnRequest.reason}</span>{o.returnRequest.details && <p className="m-0 text-xs">{o.returnRequest.details}</p>}</div> },
-            { title: 'Amount', render: (_, o) => <div>{inr(o.summary.total)}<p className="m-0 text-xs">{o.payment === 'cod' ? 'COD' : 'Online'}</p></div> },
+            { title: 'Amount', render: (_, o) => <div>{inr(o.summary.total)}<p className="m-0 text-xs">Online</p></div> },
             { title: 'Requested', render: (_, o) => fmtDate(o.returnRequest.requestedAt) },
             { title: 'Status', render: (_, o) => <Tag color={RETURN_STATUS[o.returnRequest.status]?.color}>{RETURN_STATUS[o.returnRequest.status]?.label}</Tag> },
             {

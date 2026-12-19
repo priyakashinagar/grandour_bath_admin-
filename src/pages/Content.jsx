@@ -5,8 +5,8 @@ import Page, { Stat } from '../components/Page'
 import useLoad from '../useLoad'
 import { api } from '../api'
 
-// What each block of website content is for. Text may use {brand} {legal} {phone} {email} {freeAbove}
-// {deliveryCharge} {codLimit} {returnDays}; the website fills them in from the store settings.
+// What each block of website content is for. Text may use {brand} {legal} {phone} {email}
+// {freightKmUnit} {freightPct} {freightPerUnit} {returnDays}; the website fills them in from the store settings.
 const INFO = {
   company: { label: 'Company details', text: 'Name, phone, WhatsApp, email, address, GSTIN and social links shown across the website and on invoices.' },
   faqs: { label: 'FAQs', text: 'List of { category, q, a, home }. category is orders, payment, delivery, returns or projects; home: true also shows it on the home page.' },
